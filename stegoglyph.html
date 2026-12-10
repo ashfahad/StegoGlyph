@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StegoGlyph // Variation-Selector Cyber Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #050806; --bg-panel: #0a100c; --bg-input: #070b08; --bg-elevated: #101913;
+      --border-dim: #182b20; --border-green: rgba(0, 255, 127, 0.36);
+      --green: #00ff7f; --green-soft: #22c55e; --green-glow: rgba(0, 255, 127, 0.14);
+      --white: #f4f7f5; --white-muted: #c2cfc7; --dim: #8ca094; --danger: #ff5c77;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --fs-hero: clamp(1.4rem, 2.5vw, 1.9rem); --fs-h2: clamp(1rem, 1.35vw, 1.1875rem);
+      --fs-body: 0.9375rem; --fs-ui: 0.875rem; --fs-small: 0.78125rem; --radius: 10px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(0, 255, 127, 0.07), transparent 45%),
+        linear-gradient(to bottom, rgba(34, 197, 94, 0.03) 1px, transparent 1px),
+        linear-gradient(to right, rgba(34, 197, 94, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: var(--white); font-family: var(--font-sans); font-size: var(--fs-body); line-height: 1.55;
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    /* monospace everywhere except body copy */
+    .brand-title, .status-pill, .mode-btn, .panel-title, .panel-tag, label, .example-hint,
+    input[type="text"], textarea, .meta-bar, .btn, .output-label, .output-value { font-family: var(--font-mono); }
+
+    .app-shell { width: 100%; max-width: 960px; margin: 0 auto; padding: 1rem 1rem 2.5rem; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem 1.25rem;
+      padding: 1rem 1.2rem; margin-bottom: 1.35rem;
+      background: var(--bg-panel); border: 1px solid var(--border-green); border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+    .brand-group { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+    .brand-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    .brand-title { margin: 0; font-size: var(--fs-hero); font-weight: 700; letter-spacing: -0.02em; color: var(--white); line-height: 1.15; }
+    .brand-title span { color: var(--green); }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.6rem;
+      font-size: var(--fs-small); font-weight: 600; line-height: 1.2; color: var(--green);
+      background: var(--green-glow); border: 1px solid var(--border-green); border-radius: 999px;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .brand-sub { margin: 0; font-size: var(--fs-small); color: var(--white-muted); }
+
+    .mode-switch {
+      display: inline-flex; align-items: center; gap: 0.25rem; flex-shrink: 0; padding: 0.2rem;
+      background: var(--bg-input); border: 1px solid var(--border-dim); border-radius: 8px;
+    }
+    .mode-btn {
+      font-size: var(--fs-small); font-weight: 600; padding: 0.5rem 0.85rem; cursor: pointer;
+      border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--white-muted);
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active { background: var(--green-glow); color: var(--green); border-color: var(--border-green); }
+
+    .codec-stack { display: grid; grid-template-columns: 1fr; gap: 1.35rem; }
+    .panel {
+      padding: 1.2rem; background: var(--bg-panel); border: 1px solid var(--border-dim);
+      border-radius: var(--radius); transition: border-color 0.18s ease;
+    }
+    .panel:focus-within { border-color: var(--border-green); }
+    .panel-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem;
+      margin-bottom: 1rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border-dim);
+    }
+    .panel-title { margin: 0; font-size: var(--fs-h2); font-weight: 600; color: var(--green); letter-spacing: 0.01em; }
+    .panel-tag { font-size: var(--fs-small); color: var(--white-muted); }
+
+    .field-group { margin-bottom: 1rem; }
+    .field-label-row {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 0.35rem 0.75rem; margin-bottom: 0.4rem;
+    }
+    label { font-size: var(--fs-small); font-weight: 600; color: var(--white); }
+    .example-hint { font-size: var(--fs-small); color: var(--dim); user-select: none; pointer-events: none; }
+
+    input[type="text"], textarea {
+      width: 100%; padding: 0.7rem 0.8rem; background: var(--bg-input); color: var(--white);
+      border: 1px solid var(--border-dim); border-radius: 8px; font-size: var(--fs-ui); line-height: 1.5;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 2px rgba(0, 255, 127, 0.14); }
+    textarea { min-height: 96px; resize: vertical; }
+
+    .meta-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      margin-top: 0.4rem; font-size: var(--fs-small); color: var(--white-muted);
+    }
+    .action-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.95rem; }
+    .btn {
+      font-size: var(--fs-small); font-weight: 600; padding: 0.6rem 0.95rem; cursor: pointer;
+      border: 1px solid var(--border-dim); border-radius: 8px; background: var(--bg-elevated); color: var(--white);
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--border-green); color: var(--green); }
+    .btn-primary { background: var(--green); color: #041109; border-color: var(--green); }
+    .btn-primary:hover { background: #33ff99; border-color: #33ff99; color: #041109; }
+
+    .output-box { margin-top: 1rem; padding: 0.8rem 0.9rem; background: var(--bg-input); border: 1px solid var(--border-green); border-radius: 8px; }
+    .output-box.error { border-color: rgba(255, 92, 119, 0.75); }
+    .output-label { margin-bottom: 0.35rem; font-size: var(--fs-small); font-weight: 600; color: var(--green); }
+    .output-box.error .output-label { color: var(--danger); }
+    .output-value { font-size: var(--fs-ui); color: var(--white); word-break: break-word; white-space: pre-wrap; min-height: 1.4em; }
+
+    @media (min-width: 768px) {
+      .app-shell { padding: 1.75rem 1.5rem 3rem; }
+      .panel { padding: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-row">
+          <h1 class="brand-title">STEGO<span>GLYPH</span></h1>
+          <span class="status-pill"><span class="status-dot"></span>U+FE00..FE0F</span>
+        </div>
+        <p class="brand-sub">Unicode variation-selector steganography with 8-bit XOR checksum</p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Execution mode">
+        <button type="button" class="mode-btn active" id="modeLocalBtn">LOCAL ENGINE</button>
+        <button type="button" class="mode-btn" id="modeApiBtn">SERVER /API</button>
+      </div>
+    </header>
+
+    <main class="codec-stack">
+      <section class="panel" aria-labelledby="encodeHeading">
+        <div class="panel-header">
+          <h2 class="panel-title" id="encodeHeading">// 01. ENCODE PAYLOAD</h2>
+          <span class="panel-tag">U+2062 … U+2063 + XOR</span>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="secretInput">SECRET MESSAGE</label>
+            <span class="example-hint">Example: Hi Khalid, we will go tomorrow. 🚀</span>
+          </div>
+          <textarea id="secretInput" autocomplete="off"></textarea>
+          <div class="meta-bar">
+            <span id="secretStats">0 UTF-8 bytes · 0 code points</span>
+            <span id="statusHint" class="example-hint">Engine: LOCAL ENGINE</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="carrierInput">CARRIER EMOJI</label>
+            <span class="example-hint">Example: ✈️😛</span>
+          </div>
+          <input type="text" id="carrierInput" autocomplete="off" />
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="encodeBtn">ENCODE GLYPH</button>
+          <button type="button" class="btn" id="copyEncodedBtn">COPY OUTPUT</button>
+          <button type="button" class="btn" id="sendToDecodeBtn">SEND TO DECODE</button>
+          <button type="button" class="btn" id="clearEncodeBtn">CLEAR</button>
+        </div>
+
+        <div class="output-box" id="encodeOutputBox">
+          <div class="output-label" id="encodeOutputLabel">ENCODED CARRIER STRING</div>
+          <div class="output-value" id="encodeOutputValue">Ready.</div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="decodeHeading">
+        <div class="panel-header">
+          <h2 class="panel-title" id="decodeHeading">// 02. DECODE &amp; VERIFY</h2>
+          <span class="panel-tag">CHECKSUM GUARD</span>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="decodeInput">ENCODED CARRIER INPUT</label>
+            <span class="example-hint">Example: ✈️😛</span>
+          </div>
+          <textarea id="decodeInput" autocomplete="off"></textarea>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="decodeBtn">DECODE &amp; VERIFY</button>
+          <button type="button" class="btn" id="copyDecodedBtn">COPY SECRET</button>
+          <button type="button" class="btn" id="clearDecodeBtn">CLEAR</button>
+        </div>
+
+        <div class="output-box" id="decodeOutputBox">
+          <div class="output-label" id="decodeOutputLabel">RECOVERED MESSAGE</div>
+          <div class="output-value" id="decodeOutputValue">Ready.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const START = 0x2062, END = 0x2063, VS = 0xFE00; // INVISIBLE TIMES / SEPARATOR / VARIATION SELECTOR-1
+      const enc = new TextEncoder();
+      const dec = new TextDecoder("utf-8", { fatal: true });
+      const $ = (id) => document.getElementById(id);
+
+      // ---- codec (identical format to the Java side)
+      const checksum = (bytes) => bytes.reduce((x, b) => (((x ^ b) << 1) | ((x ^ b) >>> 7)) & 0xFF, 0x5A);
+      const selectors = (b) => String.fromCodePoint(VS + (b >>> 4), VS + (b & 15));
+
+      function localEncode(secret, carrier) {
+        if (!secret) throw new Error("Secret message cannot be empty.");
+        if (!carrier || !carrier.trim()) throw new Error("Carrier emoji cannot be empty.");
+        const bytes = enc.encode(secret);
+        return carrier + String.fromCodePoint(START) + Array.from(bytes, selectors).join("")
+          + selectors(checksum(bytes)) + String.fromCodePoint(END);
+      }
+
+      function localDecode(text) {
+        if (!text) throw new Error("Input text is empty.");
+        const cps = Array.from(text, (c) => c.codePointAt(0));
+        const s = cps.indexOf(START);
+        const e = s < 0 ? -1 : cps.indexOf(END, s + 1);
+        if (e <= s + 1) throw new Error("No valid StegoGlyph payload markers found.");
+        const nibbles = cps.slice(s + 1, e).map((cp) => {
+          if (cp < VS || cp > VS + 15) throw new Error("Unexpected non-selector code point inside payload.");
+          return cp - VS;
+        });
+        if (nibbles.length < 4 || nibbles.length % 2) throw new Error("Corrupted StegoGlyph nibble stream.");
+        const all = Uint8Array.from({ length: nibbles.length / 2 }, (_, i) => (nibbles[2 * i] << 4) | nibbles[2 * i + 1]);
+        const msg = all.slice(0, -1);
+        if (checksum(msg) !== all[all.length - 1]) throw new Error("Checksum mismatch: message may be corrupted or tampered.");
+        return dec.decode(msg);
+      }
+
+      async function callServer(path, body, key, fallback) {
+        const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || fallback);
+        return data[key];
+      }
+
+      // ---- output boxes
+      function outputBox(name, okLabel, errLabel) {
+        const box = $(name + "OutputBox"), label = $(name + "OutputLabel"), value = $(name + "OutputValue");
+        const out = {
+          last: "",
+          show(ok, text) {
+            box.classList.toggle("error", !ok);
+            label.textContent = ok ? okLabel : errLabel;
+            value.textContent = text;
+            if (ok) out.last = text;
+          },
+          reset() {
+            box.classList.remove("error");
+            label.textContent = okLabel;
+            value.textContent = "Ready.";
+            out.last = "";
+          },
+        };
+        return out;
+      }
+      const encodeOut = outputBox("encode", "ENCODED CARRIER STRING", "ENCODE ERROR");
+      const decodeOut = outputBox("decode", "RECOVERED MESSAGE", "DECODE ERROR");
+
+      const secretInput = $("secretInput"), carrierInput = $("carrierInput"), decodeInput = $("decodeInput");
+      let useServer = false;
+
+      function updateStats() {
+        const text = secretInput.value;
+        $("secretStats").textContent = `${enc.encode(text).length} UTF-8 bytes · ${Array.from(text).length} code points`;
+      }
+      secretInput.addEventListener("input", updateStats);
+      updateStats();
+
+      function setMode(server) {
+        useServer = server;
+        $("modeLocalBtn").classList.toggle("active", !server);
+        $("modeApiBtn").classList.toggle("active", server);
+        $("statusHint").textContent = server ? "Engine: SERVER /API" : "Engine: LOCAL ENGINE";
+      }
+      $("modeLocalBtn").addEventListener("click", () => setMode(false));
+      $("modeApiBtn").addEventListener("click", () => setMode(true));
+
+      // run an encode/decode action and show its result or error
+      const bind = (btnId, out, action) => $(btnId).addEventListener("click", async () => {
+        try { out.show(true, await action()); }
+        catch (err) { out.show(false, err.message || String(err)); }
+      });
+
+      bind("encodeBtn", encodeOut, () => useServer
+        ? callServer("/api/encode", { secret: secretInput.value, carrier: carrierInput.value }, "encoded", "Server encode failed.")
+        : localEncode(secretInput.value, carrierInput.value));
+
+      bind("decodeBtn", decodeOut, () => useServer
+        ? callServer("/api/decode", { encoded: decodeInput.value }, "decoded", "Server decode failed.")
+        : localDecode(decodeInput.value));
+
+      $("sendToDecodeBtn").addEventListener("click", () => {
+        if (encodeOut.last) { decodeInput.value = encodeOut.last; decodeInput.focus(); }
+      });
+
+      const copy = (text) => text && navigator.clipboard?.writeText(text).catch(() => {});
+      $("copyEncodedBtn").addEventListener("click", () => copy(encodeOut.last));
+      $("copyDecodedBtn").addEventListener("click", () => copy(decodeOut.last));
+
+      $("clearEncodeBtn").addEventListener("click", () => {
+        secretInput.value = carrierInput.value = "";
+        encodeOut.reset();
+        updateStats();
+      });
+      $("clearDecodeBtn").addEventListener("click", () => {
+        decodeInput.value = "";
+        decodeOut.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
